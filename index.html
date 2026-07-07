@@ -413,8 +413,22 @@
 /* ====================== CONFIGURAÇÃO ====================== */
 const CONFIG = {
   whatsappNumero: '5519998001842',
-  web3formsKey: '91179154-201b-4517-b166-10fcefb3bd95',
+  // E-mail de backup (FormSubmit) — sem teto mensal, sem conta
+  emailDestino: 'sumare@oralsin.com.br',
   emailAssunto: 'Novo lead do site — Oral Sin Sumaré',
+  // Planilha (Google Forms) — registro permanente, sem limite mensal
+  googleFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdYWhqwmzpvDh98NCPxwygozcAWyGBfeb-oe02xKT_liIJzvQ/formResponse',
+  googleFormCampos: {
+    nome:                'entry.1289533911',
+    telefone:            'entry.753622237',
+    idade:               'entry.927880374',
+    cidade:              'entry.1510091739',
+    procedimento:        'entry.2006116415',
+    desejo_fixos:        'entry.744551511',
+    importancia_sorriso: 'entry.2048111372',
+    origem:              'entry.1091284210',
+    pagina:              'entry.797427561'
+  },
   modeloMensagem:
 `Olá! Fiz a avaliação no site da Oral Sin Sumaré. 🦷
 
@@ -530,12 +544,28 @@ function enviar(){
 
   qNext.disabled = true; qNextLabel.textContent = 'Enviando...';
 
-  const keyOk = CONFIG.web3formsKey && !CONFIG.web3formsKey.startsWith('SUA_');
-  if (keyOk){
-    fetch('https://api.web3forms.com/submit', {
+  // 1) PLANILHA (Google Forms) — registro permanente, sem limite mensal
+  try {
+    const m = CONFIG.googleFormCampos;
+    const fd = new FormData();
+    fd.append(m.nome, dados.nome);
+    fd.append(m.telefone, dados.telefone);
+    fd.append(m.idade, dados.idade);
+    fd.append(m.cidade, dados.cidade);
+    fd.append(m.procedimento, dados.procedimento);
+    fd.append(m.desejo_fixos, dados.desejo_fixos);
+    fd.append(m.importancia_sorriso, dados.importancia_sorriso);
+    fd.append(m.origem, Object.keys(campanha).length ? JSON.stringify(campanha) : 'direto/sem UTM');
+    fd.append(m.pagina, location.href);
+    fetch(CONFIG.googleFormUrl, { method:'POST', mode:'no-cors', body: fd, keepalive:true }).catch(()=>{});
+  } catch(e){}
+
+  // 2) E-MAIL de backup (FormSubmit) — no 1º envio real, clicar 1x no link de ativação
+  if (CONFIG.emailDestino && CONFIG.emailDestino.includes('@')){
+    fetch('https://formsubmit.co/ajax/' + CONFIG.emailDestino, {
       method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
       body: JSON.stringify({
-        access_key:CONFIG.web3formsKey, subject:CONFIG.emailAssunto, from_name:'Site Oral Sin Sumaré',
+        _subject:CONFIG.emailAssunto, _template:'table', _captcha:'false',
         "Nome":dados.nome, "WhatsApp":dados.telefone, "Idade":dados.idade, "Cidade":dados.cidade,
         "Procedimento":dados.procedimento, "Quer dentes fixos (1-10)":dados.desejo_fixos,
         "Importância do sorriso (1-10)":dados.importancia_sorriso,
