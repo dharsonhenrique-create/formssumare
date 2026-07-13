@@ -575,10 +575,11 @@ function enviar(){
       keepalive:true
     }).catch(()=>{});
   }
-  // Pixel: envia só o sinal de conversão, SEM dados de saúde (procedimento) nem
-  // dados pessoais — exigência da política do Meta para categorias sensíveis e da LGPD.
-  // (As informações completas continuam indo para WhatsApp e e-mail, não para o Meta.)
-  if (typeof fbq === 'function') fbq('track','Lead');
+  // Pixel: sinal de conversão anônimo, SEM dados de saúde nem pessoais.
+  // Usamos um evento PERSONALIZADO (não o padrão "Lead"): o Meta bloqueia os eventos
+  // padrão de conversão para domínios na categoria saúde, mas aceita os personalizados.
+  // Crie uma "Conversão Personalizada" sobre 'ContatoConcluido' e otimize a campanha por ela.
+  if (typeof fbq === 'function') fbq('trackCustom','ContatoConcluido');
 
   document.getElementById('qWaLink').href = waUrl;
   qs.forEach(q => q.hidden = true);
